@@ -53,12 +53,12 @@ while (response.tool_calls && response.tool_calls.length > 0) {
 	console.log(`检测到${response.tool_calls.length}个工具调用`)
 
 	const toolResults = await Promise.all(
-		response.tool_calls.map(toolCall => {
+		response.tool_calls.map(async toolCall => {
 			const tool = tools.find(t => t.name === toolCall.name);
 			if (!tool) return "工具未找到";
 			console.log("调用工具", toolCall.name, toolCall.args)
 			try {
-				return tool.invoke(toolCall.args)
+				return await tool.invoke(toolCall.args)
 			} catch (error) {
 				return error.message;
 			}
