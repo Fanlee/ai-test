@@ -191,6 +191,9 @@ importers:
       '@langchain/openai':
         specifier: ^1.8.6
         version: 1.8.6(@langchain/core@1.5.2(openai@7.71.0(zod@4.6.7)))
+      chalk:
+        specifier: ^6.0.1
+        version: 6.0.1
       dotenv:
         specifier: ^18.0.10
         version: 18.0.10
@@ -252,6 +255,10 @@ packages:
 
   base64-js@1.5.1:
     resolution: {integrity: sha512-AKpaYlHn8t4SVbOHCy+b5+KKgvR4vrsD8vbvrbiQJps7fKDTkjkDry6ji0rUJjC0kzbNePLwzxq8iypo41qeWA==}
+
+  chalk@6.0.1:
+    resolution: {integrity: sha512-/Ce6KNm3vIbWdMlNna6RVIZ/ICQxnJxCicet5LBKK9ZffBkqzDw0xh9EiKSljdRtiIQ1S1z4YgcscUUGzNCWrA==}
+    engines: {node: '>=22'}
 
   dotenv@18.0.10:
     resolution: {integrity: sha512-89FAA1xchzK2mxVWdr5F/0rldwiueXs6zJM86rO66EzekR1iBdiXRthyG+m5GvkJaFH3C2LESzamTkgndmLT2A==}
@@ -424,6 +431,8 @@ snapshots:
   '@types/json-schema@7.0.15': {}
 
   base64-js@1.5.1: {}
+
+  chalk@6.0.1: {}
 
   dotenv@18.0.10: {}
 
