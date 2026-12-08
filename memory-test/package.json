@@ -1,0 +1,21 @@
+{
+  "name": "memory-test",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@12.26.0",
+  "type": "module",
+  "dependencies": {
+    "@langchain/community": "^1.1.29",
+    "@langchain/core": "^1.5.2",
+    "@langchain/openai": "^1.8.6",
+    "dotenv": "^18.0.10",
+    "langchain": "^1.6.10"
+  }
+}
