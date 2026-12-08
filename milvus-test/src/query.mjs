@@ -6,8 +6,8 @@ const COLLECTION_NAME = 'ai_diary';
 const VECTOR_DIM = 1024;
 
 const embeddings = new OpenAIEmbeddings({
-  model: process.env.EMBEDDING_MODEL_NAME,
   apiKey: process.env.EMBEDDING_MODEL_API_KEY,
+  model: process.env.EMBEDDING_MODEL_NAME,
   configuration: {
     baseURL: process.env.EMBEDDING_MODEL_BASE_URL,
   },
@@ -24,7 +24,7 @@ async function getEmbedding(text) {
 }
 
 async function main() {
-  client.connectPromise;
+  await client.connectPromise;
 
   const query = '我想看看关于户外活动的日记';
   const queryVector = await getEmbedding(query);
