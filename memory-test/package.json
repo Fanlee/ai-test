@@ -16,6 +16,7 @@
     "@langchain/core": "^1.5.2",
     "@langchain/openai": "^1.8.6",
     "dotenv": "^18.0.10",
+    "js-tiktoken": "^1.0.21",
     "langchain": "^1.6.10"
   }
 }
