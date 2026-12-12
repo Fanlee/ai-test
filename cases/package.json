@@ -1,0 +1,23 @@
+{
+  "name": "cases",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@12.29.0",
+  "type": "module",
+  "dependencies": {
+    "@langchain/core": "^1.5.4",
+    "@langchain/mcp-adapters": "^2.0.3",
+    "@langchain/openai": "^1.8.8",
+    "@zilliz/milvus2-sdk-node": "^3.0.11",
+    "chalk": "^6.0.1",
+    "dotenv": "^18.0.10",
+    "zod": "^4.6.7"
+  }
+}
