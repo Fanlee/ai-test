@@ -19,8 +19,10 @@
   "packageManager": "pnpm@12.28.0",
   "type": "module",
   "dependencies": {
+    "@langchain/community": "^1.1.29",
     "@langchain/core": "^1.5.2",
     "@langchain/openai": "^1.8.6",
+    "@zilliz/milvus2-sdk-node": "^3.0.11",
     "dotenv": "^18.0.10"
   }
 }
