@@ -188,6 +188,9 @@ importers:
       dotenv:
         specifier: ^18.0.10
         version: 18.0.10
+      tencentcloud-sdk-nodejs:
+        specifier: ^4.1.362
+        version: 4.1.362
       tencentcloud-sdk-nodejs-tts:
         specifier: ^4.1.360
         version: 4.1.360
@@ -335,11 +338,19 @@ packages:
     resolution: {integrity: sha512-zBnprRjg9/n/jSwpbPi0sPtE3CJB0eUwsIF6GlKdo4/QOYPmRgUPfNFbo5hK6HC7SchspCWgKIKQi48fEYIeLQ==}
     engines: {node: '>=10'}
 
+  tencentcloud-sdk-nodejs@4.1.362:
+    resolution: {integrity: sha512-KIJmKl4RdF2kwhzP4SnjAYqIFzl8QLhC995HidC47kaFoJuN4ye6uf8E/2SWkK2Cgk1b1fuSBLponppgmaiZjA==}
+    engines: {node: '>=10'}
+
   tr46@0.0.3:
     resolution: {integrity: sha512-N3WMsuqV66lT30CrXNbEjx4GEwlow3v6rr4mCcv6prnfwhS01rkgyFdjPNBYd9br7LpXV1+Emh01fHnq2Gdgrw==}
 
   tslib@1.13.0:
     resolution: {integrity: sha512-i/6DQjL8Xf3be4K/E6Wgpekn5Qasl1usyw++dAA35Ue5orEn65VIxOA+YvNNl9HV3qv70T7CNwjODHZrLwvd1Q==}
+
+  uuid@11.1.1:
+    resolution: {integrity: sha512-vIYxrBCC/N/K+Js3qSN88go7kIfNPssr/hHCesKCQNAjmgvYS2oqr69kIufEG+O4+PfezOH4EbIeHCfFov8ZgQ==}
+    hasBin: true
 
   uuid@9.0.1:
     resolution: {integrity: sha512-b+1eJOlsR9K8HJpow9Ok3fiWOWSIcIzXodvv0rQjVoOVNpWMpxf1wZNpt4y9h10odCNrqnYp1OBzRktckBe3sA==}
@@ -507,9 +518,26 @@ snapshots:
       - encoding
       - supports-color
 
+  tencentcloud-sdk-nodejs@4.1.362:
+    dependencies:
+      form-data: 3.0.6
+      get-stream: 6.0.1
+      https-proxy-agent: 5.0.1
+      ini: 2.0.0
+      is-stream: 2.0.1
+      json-bigint: 1.0.0
+      node-fetch: 2.7.0
+      tslib: 1.13.0
+      uuid: 11.1.1
+    transitivePeerDependencies:
+      - encoding
+      - supports-color
+
   tr46@0.0.3: {}
 
   tslib@1.13.0: {}
+
+  uuid@11.1.1: {}
 
   uuid@9.0.1: {}
 

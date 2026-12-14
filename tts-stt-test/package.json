@@ -20,6 +20,7 @@
   "type": "module",
   "dependencies": {
     "dotenv": "^18.0.10",
+    "tencentcloud-sdk-nodejs": "^4.1.362",
     "tencentcloud-sdk-nodejs-tts": "^4.1.360",
     "ws": "^8.23.2"
   }
