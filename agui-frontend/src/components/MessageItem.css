@@ -1,0 +1,54 @@
+/* 消息内容 part 样式（文本由 Streamdown 渲染 Markdown） */
+.part-text {
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  line-height: 1.6;
+  word-break: break-word;
+  color: var(--text-h);
+  background: var(--social-bg);
+  border: 1px solid var(--border);
+}
+
+.message-user .part-text {
+  background: var(--accent-bg);
+  border-color: var(--accent-border);
+}
+
+/* 思考过程 */
+.part-reasoning {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.part-reasoning summary {
+  cursor: pointer;
+  user-select: none;
+}
+
+.reasoning-text {
+  margin-top: 8px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* 其他 part */
+.part-image {
+  max-width: 100%;
+  border-radius: 10px;
+}
+
+.part-file,
+.part-source {
+  font-size: 14px;
+  color: var(--accent);
+  word-break: break-all;
+}

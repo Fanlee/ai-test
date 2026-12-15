@@ -1,0 +1,88 @@
+/* 通用工具调用卡片 */
+.tool-card {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--social-bg);
+  font-size: 14px;
+}
+
+.tool-card-error {
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+.tool-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tool-name {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.tool-state {
+  flex-shrink: 0;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.tool-state-running {
+  animation: tool-pulse 1.2s ease-in-out infinite;
+}
+
+.tool-state-error {
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.12);
+}
+
+.tool-block {
+  margin-top: 8px;
+}
+
+.tool-block summary {
+  cursor: pointer;
+  user-select: none;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.tool-block pre {
+  margin: 6px 0 0;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--code-bg);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 240px;
+  overflow: auto;
+}
+
+.tool-error {
+  margin-top: 8px;
+  color: #ef4444;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+@keyframes tool-pulse {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}
