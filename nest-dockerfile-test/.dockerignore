@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+coverage/
+.vscode/
+.idea/
+.git/
+.gitignore
+.env
+.env.*
+*.log
+*.tsbuildinfo
+Dockerfile
+.dockerignore
