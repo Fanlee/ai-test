@@ -28,6 +28,7 @@ WORKDIR /app
 
 COPY --from=prod-deps --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/dist ./dist
+COPY --from=build --chown=node:node /app/public ./public
 COPY --chown=node:node package.json ./
 
 # 使用非 root 用户运行

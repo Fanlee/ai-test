@@ -1,0 +1,60 @@
+# 指定独立的 compose 项目名，避免与 docker-compose.dev.yml 共用默认项目名相互干扰
+name: nest-dockerfile-prod
+
+services:
+  # MySQL（仅绑定宿主机回环地址 3307，供本机客户端访问）
+  mysql-prod:
+    # 与 Docker 现有镜像保持一致（Docker Hub 直连不可用，走 docker.1ms.run 镜像源）
+    image: docker.1ms.run/library/mysql:26.10
+    container_name: mysql-prod
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-admin}
+      MYSQL_DATABASE: book
+    # 设置默认字符集
+    command: mysqld --character-set-server=utf8mb4 --collation-server=utf8mb4_general_ci
+    volumes:
+      - ${DOCKER_VOLUME_DIRECTORY:-.}/volumes/mysql-prod:/var/lib/mysql
+    # 仅本机可访问，用 3307 避开开发库的 3306 端口
+    ports:
+      - "127.0.0.1:${MYSQL_PROD_PORT:-3307}:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  # NestJS 应用（基于 Dockerfile 的 runtime 阶段构建）
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    image: nest-dockerfile-test:prod
+    container_name: nest-dockerfile-test-prod
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DB_HOST: mysql-prod
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-admin}
+      DB_DATABASE: book
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    depends_on:
+      mysql-prod:
+        condition: service_healthy
+    restart: unless-stopped
+
+networks:
+  default:
+    # 独立网络，避免与开发环境 common-network 中的同名服务冲突
+    name: nest-prod-network

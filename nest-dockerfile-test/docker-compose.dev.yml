@@ -8,6 +8,7 @@ services:
       - "3306:3306"
     environment:
       MYSQL_ROOT_PASSWORD: admin
+      MYSQL_DATABASE: book
     # 设置默认字符集
     command: mysqld --character-set-server=utf8mb4 --collation-server=utf8mb4_general_ci
     volumes:
@@ -15,29 +16,6 @@ services:
     restart: always
 
   # Milvus
-  # v3.0.7 镜像以非 root 用户运行，需要先初始化数据卷目录属主
-  milvus-volume-init:
-    image: milvusdb/milvus:v3.0.7
-    user: "0:0"
-    network_mode: none
-    read_only: true
-    restart: "no"
-    entrypoint: ["/bin/sh", "-c"]
-    command:
-      - |
-        set -eu
-        uid="$$(id -u milvus)"
-        gid="$$(id -g milvus)"
-        marker="/var/lib/milvus/.milvus-volume-owner-$${uid}-$${gid}"
-        if [ ! -e "$${marker}" ]; then
-          echo "Preparing /var/lib/milvus for $${uid}:$${gid}"
-          chown -R "$${uid}:$${gid}" /var/lib/milvus
-          touch "$${marker}"
-          chown "$${uid}:$${gid}" "$${marker}"
-        fi
-    volumes:
-      - ${DOCKER_VOLUME_DIRECTORY:-.}/volumes/milvus:/var/lib/milvus
-
   etcd:
     container_name: milvus-etcd
     image: quay.io/coreos/etcd:v3.5.25
@@ -95,8 +73,6 @@ services:
       - "19530:19530"
       - "9091:9091"
     depends_on:
-      milvus-volume-init:
-        condition: service_completed_successfully
       etcd:
         condition: service_started
       minio:
