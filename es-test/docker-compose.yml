@@ -1,0 +1,104 @@
+services:
+  # Elasticsearch 8.17.0（Docker Hub 直连不可用，走 docker.m.daocloud.io 镜像源）
+  es:
+    build: ./elasticsearch
+    # 构建产物使用独立的本地镜像名，避免覆盖 daocloud 基础镜像 tag
+    image: es-ik:8.17.0
+    container_name: es-dev
+    ports:
+      - "9200:9200" # ES 对外提供服务的端口
+    environment:
+      - discovery.type=single-node # 单节点运行（开发环境）
+      - xpack.security.enabled=false # 关闭安全认证，免密码访问
+      - xpack.security.http.ssl.enabled=false # 关闭 HTTPS 加密
+      - xpack.security.transport.ssl.enabled=false # 关闭节点传输加密
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m # JVM 内存配置，避免占用过高
+    volumes:
+      # 数据卷统一存放于 D:\docker\volumes 下
+      - ${DOCKER_VOLUME_DIRECTORY:-D:/docker}/volumes/es:/usr/share/elasticsearch/data
+    restart: always
+
+  # Kibana 8.17.0（必须与 ES 版本完全一致）
+  kibana:
+    image: docker.m.daocloud.io/library/kibana:8.17.0
+    container_name: kibana-dev
+    ports:
+      - "5601:5601" # Kibana 网页控制台端口
+    environment:
+      - ELASTICSEARCH_HOSTS=http://es:9200 # 连接 ES 容器内部地址
+    volumes:
+      - ${DOCKER_VOLUME_DIRECTORY:-D:/docker}/volumes/kibana:/usr/share/kibana/data
+    restart: always
+    depends_on:
+      - es # 等待 ES 启动完成后再启动 Kibana
+
+  # Milvus 元数据存储 etcd（Milvus 单机版依赖组件）
+  milvus-etcd:
+    image: quay.io/coreos/etcd:v3.5.25
+    # 容器名加 -dev 后缀，避免与 nest-dockerfile-test 中的 milvus-etcd 容器重名冲突
+    container_name: milvus-etcd-dev
+    environment:
+      - ETCD_AUTO_COMPACTION_MODE=revision # 按修订版本自动压缩历史数据
+      - ETCD_AUTO_COMPACTION_RETENTION=1000 # 保留最近 1000 个修订版本
+      - ETCD_QUOTA_BACKEND_BYTES=4294967296 # 后端存储配额 4GB
+      - ETCD_SNAPSHOT_COUNT=50000 # 每 50000 次提交生成一次快照
+    volumes:
+      - ${DOCKER_VOLUME_DIRECTORY:-D:/docker}/volumes/etcd:/etcd
+    command: etcd -advertise-client-urls=http://milvus-etcd:2379 -listen-client-urls http://0.0.0.0:2379 --data-dir /etcd
+    healthcheck:
+      test: ["CMD", "etcdctl", "endpoint", "health"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+    restart: always
+
+  # Milvus 对象存储 MinIO（保存向量索引文件与日志）
+  milvus-minio:
+    image: milvusdb/minio:RELEASE.2024-12-18T13-15-44Z
+    container_name: milvus-minio-dev
+    environment:
+      - MINIO_ACCESS_KEY=minioadmin # MinIO 访问密钥（Milvus 默认使用）
+      - MINIO_SECRET_KEY=minioadmin # MinIO 密钥（Milvus 默认使用）
+    ports:
+      - "9000:9000" # MinIO S3 API 端口
+      - "9001:9001" # MinIO Web 控制台端口
+    volumes:
+      - ${DOCKER_VOLUME_DIRECTORY:-D:/docker}/volumes/minio:/minio_data
+    command: minio server /minio_data --console-address ":9001"
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+    restart: always
+
+  # Milvus 单机版（向量数据库本体）
+  milvus-standalone:
+    image: milvusdb/milvus:v3.0.7
+    container_name: milvus-standalone-dev
+    command: ["milvus", "run", "standalone"]
+    security_opt:
+      - seccomp:unconfined # Milvus 需要部分系统调用权限
+    environment:
+      - MINIO_REGION=us-east-1 # MinIO 默认 region
+      - ETCD_ENDPOINTS=milvus-etcd:2379 # 连接同网络的 etcd 服务
+      - MINIO_ADDRESS=milvus-minio:9000 # 连接同网络的 MinIO 服务
+    ports:
+      - "19530:19530" # Milvus gRPC/SDK 端口（脚本连接 localhost:19530）
+      - "9091:9091" # Milvus 健康检查与监控端口
+    volumes:
+      - ${DOCKER_VOLUME_DIRECTORY:-D:/docker}/volumes/milvus:/var/lib/milvus
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9091/healthz"]
+      interval: 30s
+      start_period: 90s # Milvus 首次启动较慢，预留 90 秒启动时间
+      timeout: 20s
+      retries: 3
+    restart: always
+    depends_on:
+      - milvus-etcd # 等待 etcd 启动后再启动 Milvus
+      - milvus-minio # 等待 MinIO 启动后再启动 Milvus
+
+networks:
+  default:
+    name: common-network
