@@ -1,0 +1,19 @@
+name: neo4j-graphrag
+
+services:
+  neo4j:
+    image: docker.m.daocloud.io/library/neo4j:latest
+    container_name: neo4j-container
+    ports:
+      - "7474:7474"   # Web 管理界面
+      - "7687:7687"   # Bolt 协议（代码连接）
+    environment:
+      NEO4J_AUTH: neo4j/admin1234   # 账号：neo4j 密码：admin1234（Neo4j 5+ 要求密码至少 8 位）
+      NEO4J_PLUGINS: '["apoc"]'     # 安装 APOC 插件
+      NEO4J_dbms_security_procedures_unrestricted: "apoc.*"
+    volumes:
+      # 数据卷统一存放于 D:\docker\volumes 下
+      - ${DOCKER_VOLUME_DIRECTORY:-D:/docker}/volumes/neo4j/data:/data
+      - ${DOCKER_VOLUME_DIRECTORY:-D:/docker}/volumes/neo4j/logs:/logs
+      - ${DOCKER_VOLUME_DIRECTORY:-D:/docker}/volumes/neo4j/plugins:/plugins
+    restart: unless-stopped
