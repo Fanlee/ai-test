@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "excalidraw-diagram-generator": {
+      "commit": "7e25b7e1497d9680694f7839bc048a695f14f85b",
+      "computedHash": "92f0577c08dede6615ec5c9260aae9a41ded67803f1591425601488654f8a890",
+      "skillPath": "skills/excalidraw-diagram-generator/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
