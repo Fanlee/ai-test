@@ -1,0 +1,42 @@
+# Redis + RedisInsight 官方 Web GUI
+name: redis-test
+
+services:
+  # Redis（复用本地已有 redis:latest 镜像，无需拉取）
+  redis:
+    image: redis:latest
+    container_name: agent_redis
+    restart: always
+    ports:
+      - "6379:6379" # 宿主机连接端口
+    volumes:
+      # 持久化卷统一存放于 D:\docker\volumes 下
+      - ${DOCKER_VOLUME_DIRECTORY:-D:/docker}/volumes/redis-test/redis:/data
+    # 开启 AOF 持久化
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Redis 官方 Web GUI（类似 pgAdmin）
+  redisinsight:
+    image: docker.m.daocloud.io/redis/redisinsight:2.50 # Docker Hub 直连不可用，走 daocloud 镜像源
+    container_name: redis_insight
+    restart: always
+    ports:
+      - "5540:5540" # 宿主机访问端口 http://localhost:5540
+    volumes:
+      - ${DOCKER_VOLUME_DIRECTORY:-D:/docker}/volumes/redis-test/redisinsight:/data
+    environment:
+      - RI_HOST=0.0.0.0
+    depends_on:
+      redis:
+        condition: service_healthy
+
+networks:
+  default:
+    # common-network 由其他项目共用，已存在，需声明为外部网络复用
+    name: common-network
+    external: true
