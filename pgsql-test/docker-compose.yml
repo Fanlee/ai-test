@@ -1,0 +1,52 @@
+# PostgreSQL + pgvector（AI 向量数据库）与 pgAdmin 图形化管理界面
+name: pgsql-test
+
+services:
+  postgres:
+    image: docker.m.daocloud.io/pgvector/pgvector:pg16 # Docker Hub 直连不可用，走 daocloud 镜像源
+    container_name: pg_vector_db
+    restart: always
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: "123456"
+      POSTGRES_DB: hello_pg
+    ports:
+      - "5432:5432" # 宿主机连接端口
+    volumes:
+      # 持久化卷统一存放于 D:\docker\volumes 下
+      - ${DOCKER_VOLUME_DIRECTORY:-D:/docker}/volumes/pgsql-test/postgres:/var/lib/postgresql/data
+      # 首次初始化时自动执行建表脚本
+      - ./create_tables.sql:/docker-entrypoint-initdb.d/01-create_tables.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d hello_pg"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # PostgreSQL GUI（pgAdmin）
+  pgadmin:
+    image: docker.m.daocloud.io/dpage/pgadmin4:latest # Docker Hub 直连不可用，走 daocloud 镜像源
+    container_name: pgadmin
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    volumes:
+      - ${DOCKER_VOLUME_DIRECTORY:-D:/docker}/volumes/pgsql-test/pgadmin:/var/lib/pgadmin
+    healthcheck:
+      # 镜像内未安装 curl，改用 busybox wget 探测登录页
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:80/login"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+    ports:
+      - "8088:80" # 宿主机访问端口 http://localhost:8088
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+networks:
+  default:
+    # common-network 由 es-test 等项目共用，已存在，需声明为外部网络复用
+    name: common-network
+    external: true
