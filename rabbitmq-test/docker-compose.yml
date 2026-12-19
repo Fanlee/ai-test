@@ -1,0 +1,18 @@
+# RabbitMQ（含 Management Web 管理界面）
+name: rabbitmq-test
+
+services:
+  rabbitmq:
+    image: docker.m.daocloud.io/library/rabbitmq:3.13-management # Docker Hub 直连不可用，走 daocloud 镜像源
+    container_name: rabbitmq
+    restart: always
+    ports:
+      - "5672:5672" # AMQP 协议端口
+      - "15672:15672" # Management Web 管理界面端口 http://localhost:15672
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: 123456yy
+      RABBITMQ_DEFAULT_VHOST: /
+    volumes:
+      # 持久化卷统一存放于 D:\docker\volumes 下
+      - ${DOCKER_VOLUME_DIRECTORY:-D:/docker}/volumes/rabbitmq-test/rabbitmq:/var/lib/rabbitmq
